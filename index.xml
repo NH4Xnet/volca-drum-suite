@@ -131,6 +131,12 @@ New instances start in the Sleeve look with the Sleeve red colors (existing proj
         <changelog><![CDATA[New name in the FX browser: NH4X Volca Drum Sequencer (same file, existing projects keep working).
 User manual with screenshots: docs/sequencer.md on GitHub.]]></changelog>
       </version>
+      <version name="1.1.8" author="NH4X" time="2026-12-29T19:14:44Z">
+        <source>https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.5/Volca%20Drum/Volca%20Drum%20Sequencer.jsfx</source>
+        <source file="Volca duck to selected tracks.lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.5/Volca%20Drum/Volca%20duck%20to%20selected%20tracks.lua</source>
+        <changelog><![CDATA[Conditions: all A:B loops up to 8:8 (new: x:5, x:6, x:7 and 2:8 to 7:8), grouped in EVERY n submenus. Saved patterns keep their conditions.
+GEN tab: the EUCLID box shows how many hits the lane really has.]]></changelog>
+      </version>
     </reapack>
   </category>
 </index>

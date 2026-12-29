@@ -1,5 +1,5 @@
 desc:NH4X Volca Drum Sequencer
-// VOLCA DRUM SEQUENCER 1.1.6 by NH4X - step sequencer for the Korg volca drum, as one JSFX.
+// VOLCA DRUM SEQUENCER 1.1.8 by NH4X - step sequencer for the Korg volca drum, as one JSFX.
 // Part of the NH4X Volca Drum Suite: https://github.com/NH4Xnet/volca-drum-suite  (manual + setup in the README there)
 // Music: https://nh4x.bandcamp.com/
 //
@@ -53,7 +53,7 @@ slider24:0<-100,100,1>-Density
 @init
 ext_noinit = 1;
 gfx_ext_retina = 1;   // sharp canvas on HiDPI screens (layout scales from gfx_w / gfx_h)
-NP = 6; NSTEP = 64; NR = 8; NSL = 23; NC = 20;
+NP = 6; NSTEP = 64; NR = 8; NSL = 23; NC = 44;
 // memory map
 ON = 0; VEL = 400; LEN = 800; RATE = 810; NOTE = 820; CUR = 840; OFFAT = 850; RQ = 870; MBARS = 880; SW = 890; DIR = 900; CHL = 910; RMP = 1000;
 SLC = 2000; CND = 2400; OFS = 2800; HT = 3200; HV = 3210; CHN = 4400;   // CHN = chance per step 0-100 (2026-11-04)
@@ -62,7 +62,8 @@ DEC = 3300; DECK = 3700; STARTL = 4100; LASTRES = 4110;
 // for its early hit + the earliest moment it can still play (catch-up)
 DHW = 4120; LCB = 4130; LCL = 4140;
 LFB = 4150; SWK = 4160;   // v0.58.2 per lane: LFB = grid time of the last step with a hit before its grid time, SWK = switch-point step the new pattern skips
-SLP = 4200; CNM = 4260; CTYPE = 4300; CA = 4330; CB = 4360;
+SLP = 4200; // v1.1.7 condition tables moved (44 entries didn't fit the old 30-slot blocks); CORD = menu order, CPOS = position of an entry
+CNM = 650000; CTYPE = 650100; CA = 650200; CB = 650300; CORD = 650400; CPOS = 650500;
 EV = 10000;
 // P-LOCKS (2026-11-04): PL[(lane*64 + step)*26 + k] = locked value 0-127 or -1. k 0-21 = the lane's panel params
 // (L1 x7, L2 x7, PAN BIT FOLD DRIVE GAIN SEND FILT CLIP), 22-25 = waveguide (MODEL DECAY BODY TUNE).
@@ -365,6 +366,40 @@ defc(6, "1:4", 2, 1, 4); defc(7, "2:4", 2, 2, 4); defc(8, "3:4", 2, 3, 4); defc(
 defc(10, "1:8", 2, 1, 8); defc(11, "8:8", 2, 8, 8);
 defc(12, "1ST", 3, 0, 0); defc(13, "NO 1ST", 4, 0, 0); defc(14, "FILL", 5, 0, 0); defc(15, "NO FILL", 6, 0, 0);
 defc(16, "PRE", 7, 0, 0); defc(17, "NO PRE", 8, 0, 0); defc(18, "NEI", 9, 0, 0); defc(19, "NO NEI", 10, 0, 0);
+// v1.1.7 all A:B up to 8 (saved patterns store the index, so the new ones come after 19; menus use CORD order)
+defc(20, "1:5", 2, 1, 5); defc(21, "2:5", 2, 2, 5); defc(22, "3:5", 2, 3, 5); defc(23, "4:5", 2, 4, 5); defc(24, "5:5", 2, 5, 5);
+defc(25, "1:6", 2, 1, 6); defc(26, "2:6", 2, 2, 6); defc(27, "3:6", 2, 3, 6); defc(28, "4:6", 2, 4, 6); defc(29, "5:6", 2, 5, 6);
+defc(30, "6:6", 2, 6, 6);
+defc(31, "1:7", 2, 1, 7); defc(32, "2:7", 2, 2, 7); defc(33, "3:7", 2, 3, 7); defc(34, "4:7", 2, 4, 7); defc(35, "5:7", 2, 5, 7);
+defc(36, "6:7", 2, 6, 7); defc(37, "7:7", 2, 7, 7);
+defc(38, "2:8", 2, 2, 8); defc(39, "3:8", 2, 3, 8); defc(40, "4:8", 2, 4, 8); defc(41, "5:8", 2, 5, 8); defc(42, "6:8", 2, 6, 8);
+defc(43, "7:8", 2, 7, 8);
+// menu / wheel / drag order: -, A:B sorted by B then A, then 1ST .. NO NEI
+CORD[0] = 0; cq_k = 1; cq_b = 2;
+loop(7,
+  cq_a = 1;
+  loop(cq_b, cq_i = 1; loop(NC - 1, CTYPE[cq_i] == 2 && CA[cq_i] == cq_a && CB[cq_i] == cq_b ? (CORD[cq_k] = cq_i; cq_k += 1;); cq_i += 1;); cq_a += 1;);
+  cq_b += 1;
+);
+cq_i = 1; loop(NC - 1, CTYPE[cq_i] > 2 ? (CORD[cq_k] = cq_i; cq_k += 1;); cq_i += 1;);
+cq_k = 0; loop(NC, CPOS[CORD[cq_k]] = cq_k; cq_k += 1;);
+// condition list for menus -> #cm: A:B grouped in "EVERY n" submenus. sub = 1: last item closes the caller's submenu.
+// No "|" after the last item (the caller adds one if more follows).
+function condm(csel, sub) local(k, i, g) (
+  strcpy(#cm, ""); k = 0;
+  loop(NC,
+    i = CORD[k]; g = CTYPE[i] == 2;
+    g && CA[i] == 1 ? (sprintf(#cmn, ">EVERY %d|", CB[i]); strcat(#cm, #cmn););
+    (g && CA[i] == CB[i]) || (sub && k == NC - 1) ? strcat(#cm, "<");
+    i == csel ? strcat(#cm, "!");
+    strcat(#cm, CNM[i]); k < NC - 1 ? strcat(#cm, "|");
+    k += 1;
+  );
+  #cm;
+);
+// move a condition index by d places in menu order
+function condstep(ci, d) ( CORD[max(0, min(NC - 1, CPOS[ci] + d))]; );
+
 
 function rname(r) (
   r == 0 ? "1/32" : r == 1 ? "1/16T" : r == 2 ? "1/16" : r == 3 ? "1/8T" :
@@ -426,6 +461,9 @@ function lks(p, k) ( lnk(p) && k < 14 ? k % 7 : k; );
 // v1.1.2 (2026-11-15): no "~" on ATT / REL times (calibration run 3: EG types have the same length)
 // v1.1.3 (2026-11-15): mouse gaps filled: right-click lists on HUM, EUCLID HITS, GEN AMOUNT, INTENSITY, ACCENT AMT, BPM, length strip, P-LOCK PARAM;
 //   Alt = default on GEN AMOUNT / WHAT, EVOLVE CHANGES, BPM, length strip; double-click INTENSITY = 50; CAL right-click = menu (no silent reset), Alt+click CAL = 0 ms.
+// v1.1.8 (2026-11-21): EUCLID box shows the lane's real hit count (eusync, from Drum Seq v0.10.2), no stale number.
+// v1.1.7 (2026-11-21): all A:B conditions up to 8 (from Drum Seq v0.10.1): x:5, x:6, x:7, 2:8-7:8 added as indices 20-43
+//   (saved patterns keep theirs); menus show A:B in EVERY n submenus, wheel + drag step in menu order (CORD / CPOS).
 // v1.1.6 (2026-11-18): public FX name "NH4X Volca Drum Sequencer" (set by the release build); no code change.
 // v1.1.5 (2026-11-17): Sleeve fonts like the Drum Sequencer v0.10: text = Bahnschrift SemiBold SemiCondensed (sfont, TFK 1.1), Big Shoulders only for
 //   title, header buttons + values, pattern number, big part numbers, velocity / STEP values, mode tabs, TRIGLESS (sfontb); letter spacing only on header
@@ -1799,7 +1837,7 @@ function fldmenu(f) local(r, i, ix) (
   ) : f == 2 ? (
     i = 0; loop(NSL, i == SLC[ix] ? strcat(#m, "!"); strcat(#m, slname(i)); i < NSL - 1 ? strcat(#m, "|"); i += 1;);
   ) : f == 3 ? (
-    i = 0; loop(NC, i == CND[ix] ? strcat(#m, "!"); strcat(#m, CNM[i]); i < NC - 1 ? strcat(#m, "|"); i += 1;);
+    strcpy(#m, condm(CND[ix], 0));
   ) : f == 6 ? (
     i = 0; loop(9, rmpval(i) == RMP[ix] ? strcat(#m, "!"); (i == 4 ? strcpy(#n, "0  off") : i < 4 ? sprintf(#n, "%+d%%  softer", rmpval(i)) : sprintf(#n, "%+d%%  louder", rmpval(i))); strcat(#m, #n); i < 8 ? strcat(#m, "|"); i += 1;);
   ) : f == 8 ? (
@@ -1814,7 +1852,7 @@ function fldmenu(f) local(r, i, ix) (
   gfx_x = mouse_x; gfx_y = mouse_y;
   r = gfx_showmenu(#m);
   r <= 0 ? -1000 : f == 1 ? (r == 1 ? 20 : r == 2 ? 40 : r == 3 ? 63 : r == 4 ? 80 : r == 5 ? 96 : r == 6 ? 110 : r == 7 ? 120 : 127)
-         : f == 4 ? ofsval(r - 1) : f == 5 ? chval(r - 1) : f == 6 ? rmpval(r - 1) : f == 7 ? pitval(r - 1) : f == 8 ? r - 1 : r - 1;
+         : f == 4 ? ofsval(r - 1) : f == 5 ? chval(r - 1) : f == 6 ? rmpval(r - 1) : f == 7 ? pitval(r - 1) : f == 8 ? r - 1 : f == 3 ? CORD[r - 1] : r - 1;
 );
 // TRIGLESS toggle for the selection (or the main step): main step trigless -> all back to normal notes,
 // else all selected steps become trigless (empty ones too: they get switched on as lock-only steps)
@@ -1834,7 +1872,7 @@ function stepmenu() local(r, i, ix, b, nl, k) (
   strcat(#m, ">CHANCE|");
   i = 0; loop(8, i == 7 ? strcat(#m, "<") : (chval(i) == CHN[ix] ? strcat(#m, "!");); sprintf(#n, "%d%%", chval(i)); strcat(#m, #n); strcat(#m, "|"); i += 1;);
   strcat(#m, ">CONDITION|");
-  i = 0; loop(NC, i == NC - 1 ? strcat(#m, "<") : (i == CND[ix] ? strcat(#m, "!");); strcat(#m, CNM[i]); strcat(#m, "|"); i += 1;);
+  strcat(#m, condm(CND[ix], 1)); strcat(#m, "|");
   strcat(#m, ">OFFSET|");
   i = 0; loop(11, i == 10 ? strcat(#m, "<") : (ofsval(i) == OFS[ix] ? strcat(#m, "!");); sprintf(#n, "%+d%%", ofsval(i)); strcat(#m, #n); strcat(#m, "|"); i += 1;);
   strcat(#m, ON[ix] == 2 ? "!TRIGLESS  (locks only, no note)||" : "TRIGLESS  (locks only, no note)||");
@@ -1856,7 +1894,7 @@ function stepmenu() local(r, i, ix, b, nl, k) (
   r == b + 1 ? dotrigless();
   r >= 1 && r <= NSL ? (snap(); setfld(2, r - 1); bump();)
   : r > NSL && r <= NSL + 8 ? (snap(); setfld(5, chval(r - NSL - 1)); bump();)
-  : r > NSL + 8 && r <= NSL + 8 + NC ? (snap(); setfld(3, r - NSL - 8 - 1); bump();)
+  : r > NSL + 8 && r <= NSL + 8 + NC ? (snap(); setfld(3, CORD[r - NSL - 8 - 1]); bump();)
   : r > NSL + 8 + NC && r <= b ? (snap(); setfld(4, ofsval(r - NSL - 8 - NC - 1)); bump();)
   : r == b + 7 + nl ? (snap(); clrsel(0); strcpy(#rd, "EXTRAS CLEARED · notes stay"); msgt = now; bump();)
   : nl > 0 && r >= b + 6 && r < b + 6 + nl ? (snap(); PL[ix * NPL + LKL[r - b - 6]] = -1; strcpy(#rd, "P-LOCK REMOVED"); msgt = now; bump();)
@@ -2376,6 +2414,12 @@ function euapply(p) local(n, k, r, i, j) (
   loop(n, j = (i - r + n) % n; ON[p * NSTEP + i] = (k > 0 && ((j * k) % n) < k); i += 1;);
 );
 function ramtn() ( rwhat == 0 || rwhat == 7 ? "DENSITY" : "AMOUNT"; );   // v1.1.4: same name as the box label
+// v1.1.8 the EUCLID box follows the lane: hits = played steps in the lane (cleared lane, other pattern, new project -> right
+// number again instead of the last one used). Empty lane also resets the shift.
+function eusync(p) local(i, c) (
+  c = 0; i = 0; loop(LEN[p], ON[p * NSTEP + i] == 1 ? (c += 1;); i += 1;);
+  c != EUH[p] ? (EUH[p] = c; c == 0 ? (EUR[p] = 0;););
+);
 function msgeu() ( sprintf(#rd, "PART %d · EUCLID %d / %d", focus + 1, EUH[focus], LEN[focus]); msgt = now; );
 function wname(i) ( i == 0 ? "STEPS" : i == 1 ? "VELOCITY" : i == 2 ? "CHANCE" : i == 3 ? "SLICE" : i == 4 ? "OFFSET" : i == 6 ? "PITCH" : i == 7 ? "STEPS WILD" : "P-LOCK"; );
 // v0.60 (port from Drum Seq v0.4) role-guided STEPS: the part number is the role (BEAT generator roles: 1 kick, 2 snare,
@@ -2430,6 +2474,7 @@ function scopemenu() local(r, i) (
   r == 1 ? (rall = 0; msgscope();) : r > 1 ? (rall = r - 1; rlast = rall; msgscope(););
 );
 function genpress(h) local(i) (
+  eusync(focus);
   h == 61 || h == 62 ? (snap(); drag = h; dsy = mouse_y; dsv = (h == 61 ? EUH[focus] : EUR[focus]);)
   : h == 63 || h == 64 ? (snap(); lshift(focus, h == 63 ? -1 : 1); EUR[focus] = (EUR[focus] + (h == 63 ? -1 : 1) + LEN[focus]) % max(1, LEN[focus]); sprintf(#rd, "PART %d · SHIFTED %s", focus + 1, h == 63 ? "LEFT" : "RIGHT"); msgt = now; bump();)
   : h == 65 ? (rwhat = (rwhat + 1) % 8; sprintf(#rd, "RANDOMIZE · %s", wname(rwhat)); msgt = now;)
@@ -2458,7 +2503,7 @@ function gendrag() local(v) (
 );
 function genwheel(n) (
   hreg == 61 || hreg == 62 ? (
-    snap(); hreg == 61 ? (EUH[focus] = max(0, min(LEN[focus], EUH[focus] + n));) : (EUR[focus] = (EUR[focus] + n + LEN[focus]) % LEN[focus];);
+    snap(); eusync(focus); hreg == 61 ? (EUH[focus] = max(0, min(LEN[focus], EUH[focus] + n));) : (EUR[focus] = (EUR[focus] + n + LEN[focus]) % LEN[focus];);
     euapply(focus); msgeu(); bump();
   ) : hreg == 65 ? (rwhat = (rwhat + n + 8) % 8; sprintf(#rd, "RANDOMIZE · %s", wname(rwhat)); msgt = now;)
   : hreg == 66 ? (ramt = max(0, min(100, ramt + n * 5)); sprintf(#rd, "%s %d%%", ramtn(), ramt); msgt = now;);
@@ -3020,7 +3065,7 @@ press ? (
   ) : hreg >= 11 && hreg <= 18 ? (
     snap();
     alt ? (setfld(hreg - 10, deffld(hreg - 10)); bump();)
-        : (drag = hreg; dsy = mouse_y; dsv = getfld(hreg - 10); dlastv = dsv;);
+        : (drag = hreg; dsy = mouse_y; dsv = getfld(hreg - 10); hreg == 13 ? (dsv = CPOS[dsv];); dlastv = dsv;);   // v1.1.7 condition drags in menu order
   ) : hreg == 3 ? (
     focus = hp; s = page * 16 + hk; idx = hp * NSTEP + s;
     alt && tab == 0 ? (   // v1.1.4: lane-ends-here only in STEPS; value tabs: Alt paints the default (tpaint)
@@ -3261,7 +3306,7 @@ lb ? (
       : f == 8 ? dsv + floor((dsy - mouse_y) / S(20) + 0.5)
       : dsv + floor((dsy - mouse_y) / S(12) + 0.5));
     v != dlastv ? (
-      isrel(f) ? addfld(f, v - dlastv) : setfld(f, v);
+      isrel(f) ? addfld(f, v - dlastv) : f == 3 ? setfld(3, CORD[max(0, min(NC - 1, v))]) : setfld(f, v);
       dlastv = v; edited = 1;
     );
   );
@@ -3333,7 +3378,7 @@ mouse_wheel != 0 ? (
     focus = hp; snap(); setpbase(hp, PBNOTE[hp] + n); msgpit(hp); bump();
   ) : hreg >= 11 && hreg <= 18 ? (
     wsnap(); f = hreg - 10;
-    isrel(f) ? addfld(f, n * (f == 1 ? 4 : f == 7 ? 1 : 5)) : setfld(f, getfld(f) + n * (f == 6 ? 25 : 1));
+    isrel(f) ? addfld(f, n * (f == 1 ? 4 : f == 7 ? 1 : 5)) : f == 3 ? setfld(3, condstep(getfld(3), n)) : setfld(f, getfld(f) + n * (f == 6 ? 25 : 1));
     bump();
   ) : inr(HBX, HBY2, HBW, HBH) && ffree && slider3 >= 0.5 ? (
     slider2 = max(20, min(300, slider2 + n)); slider_automate(slider2);
@@ -3413,7 +3458,7 @@ gfx_gradrect(0, 0, gfx_w, gfx_h, bg_r, bg_g, bg_b, 1, 0, 0, 0, 0, (gfx_r - bg_r)
 // ---- title + theme ----
 gfx_setfont(1, "Bahnschrift", CF(S(26)), 'b'); rc(K_TXT, 1); txt("VOLCA DRUM", MG, MG + S(6));
 gfx_setfont(3, "Bahnschrift", CF(S(13)), 'b'); rc(K_ACC, 1); txt("S E Q U E N C E R", MG + S(1), MG + S(36));
-gfx_setfont(5, "Consolas", CF(S(10))); rc(K_DIM, 1); txt("v1.1.6 · classic", MG + S(1), MG + S(54));   // bump on every change
+gfx_setfont(5, "Consolas", CF(S(10))); rc(K_DIM, 1); txt("v1.1.8 · classic", MG + S(1), MG + S(54));   // bump on every change
 
 // ---- readout ----
 rc(K_RDB, 1); gfx_rect(RDX, MG, RDW, HDH);
@@ -3870,7 +3915,7 @@ skin ? (
   rc(K_BG2, 1);
   gfx_setfont(1, #sf, S(36), 'b'); txt("VOLCA", S(16), HDY + S(4)); txt("DRUM", S(16), HDY + S(34));
   sfontb(3, S(14)); slcur_ = 0; txt("S E Q U E N C E R", S(17), HDY + S(68));
-  gfx_setfont(5, #sf, S(14)); rc(K_BG2, 0.7); txt("v1.1.6 · sleeve", S(17), HDY + S(86));   // bump on every change
+  gfx_setfont(5, #sf, S(14)); rc(K_BG2, 0.7); txt("v1.1.8 · sleeve", S(17), HDY + S(86));   // bump on every change
   // LOOK icon (half-filled square) + COLOR swatch in the title block, like Classic; hover = name in the status
   rc(K_BG2, lkhit ? 1 : 0.75); frame2(LKX, THY, LKW, THH, S(2)); gfx_rect(LKX + S(4), THY + S(4), (LKW - S(8)) / 2, THH - S(8));
   rc(K_BG2, 1); gfx_rect(THX, THY, THW, THH); rc(K_ACC, 1); gfx_rect(THX + S(3), THY + S(3), THW - S(6), THH - S(6));
@@ -4296,7 +4341,7 @@ smode == 1 ? (
   sprintf(#t, "EUCLID · PART %d", focus + 1); txt(#t, G_HX, BLY);
   txt("RANDOMIZE", G_WX, BLY);
   rc(K_FLDB, 1); gfx_rect(G_WX - S(12), BCY + S(8), 1, EDH - BTH - S(16));
-  sprintf(#t, "%d / %d", EUH[focus], LEN[focus]); vbox(G_HX, FBY, S(70), FBH, #t, drag == 61 || hreg == 61, S(16));
+  eusync(focus); sprintf(#t, "%d / %d", EUH[focus], LEN[focus]); vbox(G_HX, FBY, S(70), FBH, #t, drag == 61 || hreg == 61, S(16));
   btn(G_SLX, FBY, S(36), FBH, "<", 0, 1); btn(G_SRX, FBY, S(36), FBH, ">", 0, 1);
   vbox(G_WX, FBY, S(110), FBH, wname(rwhat), hreg == 65, S(15));
   sprintf(#t, "%d%%", ramt); vbox(G_AX, FBY, S(70), FBH, #t, drag == 66 || hreg == 66, S(16));

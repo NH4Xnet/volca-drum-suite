@@ -2,7 +2,7 @@
 
 A free **step sequencer** and **editor panel** for the **Korg volca drum** inside REAPER, plus a few helper actions. Two JSFX plugins, no extra software.
 
-By NH4X. Panel 2.6.2 · Sequencer 1.1.6. Music: https://nh4x.bandcamp.com/
+By NH4X. Panel 2.6.2 · Sequencer 1.1.8. Music: https://nh4x.bandcamp.com/
 
 **User manuals:** [Overview](docs/README.md) · [Sequencer](docs/sequencer.md) · [Panel](docs/panel.md) · [Actions](docs/actions.md)
 
@@ -177,7 +177,7 @@ The panel and the sequencer need a small background helper to talk to each other
 |---|---|
 | **Steps** | Click = on, click again = off, drag = paint / erase. Velocity, slice (ratchets), condition, offset and ramp per step (view tabs and right-click menu). |
 | **Lanes** | Each lane has its own length and rate (polymeter), direction, swing, humanize, pitch, mute / solo. |
-| **Conditions** | Chance, A:B loops, 1ST, FILL, PRE, NEI (like the vdcf firmware's own sequencer). **FILL** switch + **AUTO FILL** every n bars. |
+| **Conditions** | Chance, A:B loops (up to 8:8), 1ST, FILL, PRE, NEI (like the vdcf firmware's own sequencer). **FILL** switch + **AUTO FILL** every n bars. |
 | **P-locks** | Per step, any panel parameter (P-LOCK tab, PARAM button). The value comes back after the hit. Trigless steps = locks only, no note. |
 | **Patterns** | 16 patterns, chain, fill pattern. **Regions = patterns**: name regions "P1 …", "P2 …" and the song switches patterns by itself (needs the listener). |
 | **Kit per pattern** | Each pattern can switch the panel to a saved kit. |
@@ -269,6 +269,7 @@ The panel and the sequencer send every part on its own MIDI channel: part 1 on c
 Source: Korg volca drum Owner's Manual, section *Setting the MIDI channel*: https://www.korg.com/us/support/download/product/0/809/
 
 ## Changes
+- **Suite 1.5** (panel 2.6.2 unchanged, sequencer 1.1.8): sequencer: all A:B conditions up to 8:8 (new: x:5, x:6, x:7 and 2:8 to 7:8), grouped in EVERY n submenus; saved patterns keep their conditions. The EUCLID box shows how many hits the lane really has.
 - **Suite 1.4** (panel 2.6.2, sequencer 1.1.6): new names in the FX browser: **NH4X Volca Drum Panel** and **NH4X Volca Drum Sequencer** (same files, existing projects keep working). User manuals with screenshots in `docs/`.
 - **Suite 1.3** (panel 2.6.1, sequencer 1.1.5): Sleeve look with two fonts: Big Shoulders Display for big numbers and titles, Bahnschrift SemiCondensed for all other text (easier to read). New instances start in Sleeve with the Sleeve red colors. Panel: each Select row (SRC / MOD.T / EG.T) is also its own parameter (sliders 160-195) for MIDI controllers and automation.
 - **Suite 1.2** (panel 2.5, sequencer 1.1.4): panel: SMART roll (pick a kind: KICK, SNARE, CLAP, HAT, METAL, PERC, BASS, MICRO, MIX; rolls stay inside useful ranges, MIX on KIT = a drum kit; WILD = the old full-range roll), SOUND menu grouped by first word, Alt+click = default. Sequencer: right-click value lists (humanize, Euclid hits, GEN amount, intensity, accent, BPM, length strip, p-lock parameter), more Alt+click defaults, CAL right-click is a menu. Fix: Alt+click on a step sets the lane length only in STEPS.

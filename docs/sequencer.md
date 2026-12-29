@@ -256,7 +256,7 @@ Chance and condition together decide **whether a step plays this time**. A x4 ro
 |---|---|---|
 | `-` | always | normal step |
 | `1:2` / `2:2` | odd / even loops of the lane | call and response, the groove changes every other bar |
-| `1:4` … `4:4`, `1:8` … `8:8` | loop A of every B | `4:4` = a turnaround hit in the last bar of every 4 |
+| `1:3` … `8:8` | loop A of every B, with B from 2 to 8. In the menus they are grouped by B: **EVERY 2** … **EVERY 8** | `4:4` = a turnaround hit in the last bar of every 4 |
 | `1ST` | only the first loop after play | entry crash |
 | `NO 1ST` | every loop except the first | a part that joins from loop 2 |
 | `FILL` | only while FILL is on | a snare roll that comes when you press FILL |
@@ -279,7 +279,7 @@ Generators for the **focused lane**.
 
 | Control | What it does |
 |---|---|
-| **EUCLID · HITS** | Spreads the hits as evenly as possible over the lane, live while you drag: 4/16 = four on the floor, 3/8 = 3-3-2 tresillo. |
+| **EUCLID · HITS** | Spreads the hits as evenly as possible over the lane, live while you drag: 4/16 = four on the floor, 3/8 = 3-3-2 tresillo. The box always shows how many hits the lane has now. |
 | **< >** | Shift all steps (with their values) one step left / right. |
 | **RANDOMIZE · WHAT** | **STEPS** (guided by the part: kick on downbeats, snare on 2 and 4, hats on 8ths / 16ths …), **STEPS WILD** (pure random), velocity, chance, slice, offset, the P-LOCK parameter, pitch. |
 | **AMOUNT** | How busy / how strong. |
