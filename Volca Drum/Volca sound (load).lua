@@ -1,6 +1,6 @@
 -- @description Volca sound (save / load)
 -- @author NH4X
--- @version 1.1
+-- @version 1.2
 -- @about
 --   Volca Drum sounds = one part of the JSFX "Volca Drum Panel" (22 values: L1, L2, Pan..Clip).
 --   What it does comes from the file name: (save), (load). The two files are identical.
@@ -240,7 +240,7 @@ local function scan_regions()
     local _, isrgn, pos, rgnend, name = reaper.EnumProjectMarkers(i)
     if isrgn then
       local n = tonumber((name or ""):match("^%s*[Pp](%d+)"))
-      if n and n >= 1 and n <= 16 and #list < 64 then
+      if n and n >= 0 and n <= 16 and #list < 64 then   -- P0 = silent (pattern -1)
         local a, b = reaper.TimeMap2_timeToQN(0, pos), reaper.TimeMap2_timeToQN(0, rgnend)
         list[#list + 1] = { a, b, n - 1 }
         sig[#sig + 1] = string.format("%.6f %.6f %d", a, b, n)

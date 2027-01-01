@@ -2,16 +2,16 @@
 
 A free **step sequencer** and **editor panel** for the **Korg volca drum** inside REAPER, plus a few helper actions. Two JSFX plugins, no extra software.
 
-By NH4X. Panel 2.6.2 · Sequencer 1.1.8. Music: https://nh4x.bandcamp.com/
+By NH4X. Panel 2.7.1 · Sequencer 1.2.1. Music: https://nh4x.bandcamp.com/
 
 **User manuals:** [Overview](docs/README.md) · [Sequencer](docs/sequencer.md) · [Panel](docs/panel.md) · [Actions](docs/actions.md)
 
 ![NH4X Volca Drum Panel: randomize a whole kit and watch every part change](VolcaDrumPanel.gif)
 
 <p align="center">
-  <a href="sequencer-sleeve.png"><img src="sequencer-sleeve.png" height="260" alt="NH4X Volca Drum Sequencer, Sleeve look"></a>
-  <a href="screenshot-sleeve.png"><img src="screenshot-sleeve.png" height="260" alt="NH4X Volca Drum Panel, Sleeve look"></a>
-  <br><sub>Sequencer · Panel (Sleeve look, click for full size)</sub>
+  <a href="sequencer-industrial.png"><img src="sequencer-industrial.png" height="260" alt="NH4X Volca Drum Sequencer, Industrial look"></a>
+  <a href="panel-industrial.png"><img src="panel-industrial.png" height="260" alt="NH4X Volca Drum Panel, Industrial look"></a>
+  <br><sub>Sequencer · Panel (Industrial look, click for full size)</sub>
 </p>
 
 ## Contents
@@ -179,7 +179,7 @@ The panel and the sequencer need a small background helper to talk to each other
 | **Lanes** | Each lane has its own length and rate (polymeter), direction, swing, humanize, pitch, mute / solo. |
 | **Conditions** | Chance, A:B loops (up to 8:8), 1ST, FILL, PRE, NEI (like the vdcf firmware's own sequencer). **FILL** switch + **AUTO FILL** every n bars. |
 | **P-locks** | Per step, any panel parameter (P-LOCK tab, PARAM button). The value comes back after the hit. Trigless steps = locks only, no note. |
-| **Patterns** | 16 patterns, chain, fill pattern. **Regions = patterns**: name regions "P1 …", "P2 …" and the song switches patterns by itself (needs the listener). |
+| **Patterns** | 16 patterns, chain, fill pattern. **Regions = patterns**: name regions "P1 …", "P2 …" and the song switches patterns by itself, "P0" = silent (needs the listener). |
 | **Kit per pattern** | Each pattern can switch the panel to a saved kit. |
 | **Feel** | Global swing, CHAOS (one knob that loosens everything), DENSITY (thin out / fill up), EVOLVE (small changes every n bars). |
 | **Beat generator** | GEN styles fill the lanes with a starting groove: 28 styles from old EBM, futurepop and rhythm noise to house, breakbeat, DnB, trap, funk, bossa nova and swing. |
@@ -206,7 +206,7 @@ Rest the mouse for a second on a control and the readout says what it does. **Ct
 | Conditions | **CONDITION** field in the STEP tab or the step's right-click menu. Example: snare on 14-16 set to **FILL** = a roll only while **FILL** is on |
 | Patterns | Click a pattern slot: while playing it switches at the next bar. Right-click = copy, paste, add to chain, fill pattern, clear / reset |
 | Chain | **Shift+click** pattern slots or click **+** in the song row, then **CHAIN** on: each entry plays one bar |
-| Song from regions | Name regions **P1 Verse**, **P2 Drop** … (P + 1-16 at the start), turn **REGIONS** on. Needs SYNC REAPER and the listener |
+| Song from regions | Name regions **P1 Verse**, **P2 Drop** … (P + 1-16 at the start, **P0** = silent), turn **REGIONS** on. Needs SYNC REAPER and the listener |
 | Kit per pattern | **KIT** tab: **GRAB KIT** stores the panel sound in the current pattern |
 | Starting grooves | **BEAT** tab: a whole groove from 28 styles · **GEN** tab: Euclid and randomize for one lane |
 | Feel | **FEEL** tab: groove template per lane, **EVOLVE**, **AUTO FILL** · header: **SWING**, **CHAOS**, **DENSITY** |
@@ -234,12 +234,12 @@ The DUCK buttons (**ROUTE** tab) pick lanes that also send a trigger (C1 on MIDI
 | Copy / paste a part, sound files | **SOUND** button, or right-click a part title |
 | Save / load a kit | REAPER's preset menu at the top of the FX window, or the **Volca kit** actions |
 | Send everything | **SEND ALL**. **AUTO SEND** (on by default) does it once after a project load |
-| Randomize | In RANDOM pick the target (PART / L1 / L2 / KIT), a kind and the amount, press **ROLL**. **SMART** rolls a sound of that kind (KICK … MICRO) inside its useful ranges; **MIX** on KIT rolls a whole drum kit, on a part one random kind. Low amount stays close to the current sound. **WILD** rolls anything, full range. Locked cells are skipped. **UNDO** takes back the last roll, paste, kit load or morph (press again = redo) |
+| Randomize | In RANDOM pick the target (PART / L1 / L2 / KIT), a kind and the amount, press **ROLL**. **SMART** rolls a sound of that kind inside its useful ranges: **DRUMS** page (KICK … MICRO) or **FX** page (MACHINE, ROBOT, SCI-FI, RISER, DROP, IMPACT, REVERSE, STAB, WHOOSH); **MIX** on KIT rolls a whole drum kit, on a part one random kind. Low amount stays close to the current sound. **WILD** rolls anything, full range, and skips locked cells. SMART sets the complete sound and skips only locked parts. **UNDO** takes back the last roll, paste, kit load or morph (press again = redo) |
 | Lock a cell / row / part | Right-click the bar / click the row name (right-click = all parts) / Shift+click the part title |
 | Morph | **SET A**, change or load a kit, **SET B**, then move the MORPH bar |
 | Test hit / pitch quantize | Play button / **Q** in the part header |
 | Link layers | **LINK**: a change on one layer goes to the other layer too (also for sequencer p-locks) |
-| Look / color | Small square (look: Sleeve or Classic, new instances start in Sleeve) and color swatch (click or wheel) at the top left. Same in the sequencer |
+| Look / color | Small square in the title block (click or wheel = next look, right-click = list: Classic, Sleeve, Cyber tech, Industrial; new instances start in Industrial) and the color swatch next to it. Same in the sequencer |
 
 Locks and morph snapshots are saved with the project, not in presets. Sound files live in REAPER's resource folder under `Data/NH4X Volca/VolcaSounds` and are shared by all projects.
 
@@ -269,6 +269,7 @@ The panel and the sequencer send every part on its own MIDI channel: part 1 on c
 Source: Korg volca drum Owner's Manual, section *Setting the MIDI channel*: https://www.korg.com/us/support/download/product/0/809/
 
 ## Changes
+- **Suite 1.6** (panel 2.7.1, sequencer 1.2.1): two new hardware looks for both plugins, **Industrial** (dark steel, orange) and **Cyber tech** (blue steel, cyan), with their own colors or any of the 14 color themes. New instances start in Industrial. Projects saved with Classic or Sleeve open in Industrial once; pick your look again and it stays. In the panel, loading a kit no longer changes the look. Sequencer: a region named **P0** is silent (restart REAPER after the update so the listener knows it). Panel: SMART drum kinds reworked with more sound families, new FX page (MACHINE, ROBOT, SCI-FI, RISER, DROP, IMPACT, REVERSE, STAB, WHOOSH), closer attack / release times in ms. SMART now sets the complete sound: it skips locked parts, but no longer single locked cells or rows.
 - **Suite 1.5** (panel 2.6.2 unchanged, sequencer 1.1.8): sequencer: all A:B conditions up to 8:8 (new: x:5, x:6, x:7 and 2:8 to 7:8), grouped in EVERY n submenus; saved patterns keep their conditions. The EUCLID box shows how many hits the lane really has.
 - **Suite 1.4** (panel 2.6.2, sequencer 1.1.6): new names in the FX browser: **NH4X Volca Drum Panel** and **NH4X Volca Drum Sequencer** (same files, existing projects keep working). User manuals with screenshots in `docs/`.
 - **Suite 1.3** (panel 2.6.1, sequencer 1.1.5): Sleeve look with two fonts: Big Shoulders Display for big numbers and titles, Bahnschrift SemiCondensed for all other text (easier to read). New instances start in Sleeve with the Sleeve red colors. Panel: each Select row (SRC / MOD.T / EG.T) is also its own parameter (sliders 160-195) for MIDI controllers and automation.

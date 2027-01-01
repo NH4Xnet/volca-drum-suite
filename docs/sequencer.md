@@ -53,7 +53,9 @@ You have installed the suite and set up the track as described in the [README](.
 | 7 | **Accent row** | One accent track for the whole kit |
 | 8 | **Bottom strip** | STEP · GEN · BEAT · FEEL · ROUTE · KIT · TOOLS |
 
-**LOOK** (half-filled square) switches between the **Sleeve** and the **Classic** look. **COLOR** (swatch next to it) picks one of 14 color themes: click or right-click = list, wheel = next. Both are saved with the project and in presets.
+**LOOK** (small square) switches between four looks: **Industrial** (dark steel, orange; new instances start here), **Cyber tech** (blue steel, cyan), **Sleeve** and **Classic**. Click or wheel = next look, right-click = list. All looks have the same controls.
+
+**COLOR** (swatch next to it) picks one of 14 color themes: click or right-click = list, wheel = next. In Industrial and Cyber tech the list starts with **OWN COLORS**, the look's own colors, and the choice is stored separately from Sleeve / Classic. Both are saved with the project and in presets.
 
 ---
 
@@ -108,10 +110,12 @@ A lane has up to 64 steps; the grid shows 16 at a time. **PAGE 1-4** picks which
 ### Regions = patterns
 Name your arrangement regions **P1 Verse**, **P2 Chorus**, **P7 Drop** … (P + a number 1-16 at the start of the name) and turn **REGIONS** on. While the playhead is inside a region, that pattern plays. Move a region and the pattern change moves with it. Put region starts on bar lines.
 
+**P0 = silent:** in a region named **P0** the sequencer plays nothing, not even fills. Notes that still ring end at the region start, and what comes after starts in time.
+
 Other region names are ignored. Outside P-regions the chain or the selected pattern plays.
 
 ### Which pattern plays
-**Fill pattern** (while FILL is on) > **region** > **chain** > **selected pattern**.
+**P0 region** (silent) > **fill pattern** (while FILL is on) > **region** > **chain** > **selected pattern**.
 
 ### Other ways to switch
 - A **program change 0-15** on the track (e.g. in a MIDI item) switches to pattern 1-16. Put it a little before the bar line.
@@ -415,7 +419,8 @@ For automation and MIDI controllers (REAPER's parameter list of the plugin):
 | 8 | Pattern | 19-21 | Evolve every / changes / parts |
 | 9 | Swing | 22 | Regions = patterns |
 | 10 | Chain | 23 | Auto fill every |
-| 11-12 | Color / Look | 24 | Density |
+| 11-12 | Color (Sleeve / Classic) / Look | 24 | Density |
+| 25 | Color (Industrial / Cyber tech) | | |
 
 ### MIDI
 | Direction | What |

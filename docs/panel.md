@@ -52,7 +52,9 @@ You have installed the suite and set up the track as described in the [README](.
 | 6 | **RANDOM** | Smart and wild randomize |
 | 7 | **MORPH** | Blend between two snapshots |
 
-**LOOK** (half-filled square) switches between the **Sleeve** and the **Classic** look. **COLOR** (swatch next to it) picks one of 14 color themes: click or right-click = list, wheel = next. Both are saved with the project and in presets.
+**LOOK** (small square) switches between four looks: **Industrial** (dark steel, orange; new instances start here), **Cyber tech** (blue steel, cyan), **Sleeve** and **Classic**. Click or wheel = next look, right-click = list. All looks have the same controls.
+
+**COLOR** (swatch next to it) picks one of 14 color themes: click or right-click = list, wheel = next. In Industrial and Cyber tech the list starts with **OWN COLORS**, the look's own colors, and the choice is stored separately from Sleeve / Classic. Look and color are saved with the project. Loading a kit never changes the look, but in Sleeve and Classic it can bring its own color.
 
 ---
 
@@ -180,37 +182,54 @@ Sound files live in REAPER's resource folder under `Data/NH4X Volca/VolcaSounds`
 | Control | What it does |
 |---|---|
 | **PART / L1 / L2 / KIT** | Target: the focused part (or the waveguide), one layer of it, or the whole kit |
-| **Kind** | What SMART rolls: KICK · SNARE · CLAP · HAT · METAL · PERC · BASS · MICRO · MIX. Clicking a kind also switches to SMART |
+| **Kind** | What SMART rolls. **DRUMS** and **FX** each show nine kinds (see below). Clicking a kind also switches to SMART |
 | **AMOUNT** | How far from the current sound. 100 % = brand new, low = a variation |
 | **SMART / WILD** | SMART = a sound of the chosen kind, inside its useful ranges. WILD = anything, full range |
 | **ROLL** | Rolls the target. The readout says what came out, e.g. `SMART · HAT FM · PART 3 · 50%` |
 | **UNDO** | Back to before the last roll, paste, sound load, kit load or morph. Press again = redo |
 
 ### SMART kinds
-Each kind has a few sound families. A roll picks one and keeps every value inside the range that works for that sound.
+Each kind has a few sound families. A roll picks one and sets every value of the part inside the range that works for that sound. The **DRUMS / FX** switch next to RANDOM changes the page of kinds.
+
+**DRUMS**
 
 | Kind | Families |
 |---|---|
-| **KICK** | PUNCH (fast pitch drop + click layer) · ROUND (low body, soft drop, noise beater, fold + drive) |
-| **SNARE** | BODY (sine + noise) · INDUSTRIAL (saw + band-pass noise, driven) |
-| **CLAP** | MULTI (multi-peak noise) |
-| **HAT** | NOISE (closed or open) · FM (FM sizzle + noise) |
-| **METAL** | FM CLANG · FOLD CLANG |
-| **PERC** | TOM · RIM · COWBELL · BELL |
-| **BASS** | FM (+ sub) · SAW (+ sub) |
-| **MICRO** | BLIP · ZAP · TICK · PING |
-| **MIX** | On KIT: a whole drum kit (kick, snare, closed hat, open hat or metal, clap, perc). On a part: one random kind |
+| **KICK** | PUNCH (fast pitch drop + quiet click layer) · ROUND (low body, soft drop, noise beater) · DIRTY (saw click, heavy drive) · DEEP (second sub layer that swells in) |
+| **SNARE** | TIGHT (short body + band-pass noise) · CRACK (higher body, bright noise) · INDUSTRIAL (saw + noise, heavy drive) |
+| **CLAP** | MULTI (multi-peak noise) · CLAPSNARE (clap + tonal snare body) · DIRTY (clap with heavy drive) |
+| **HAT** | NOISE · FM (FM sizzle + noise) · TRASH (bit-crushed noise), closed or open |
+| **METAL** | CLANG (two FM tones) · ANVIL (two sines + heavy fold) · PIPE (saw FM + noise scrape) |
+| **PERC** | TOM · RIM · COWBELL · BELL · SHAKER |
+| **BASS** | FM PLUCK · SAW · GROWL. Turn **Q** on to play notes |
+| **MICRO** | BLIP · ZAP · TICK · PING · GLITCH |
+| **MIX** | On KIT: a whole drum kit (kick, snare, closed hat, open hat, perc, clap or metal). On a part: one random drum kind |
 
-- **AMOUNT below 50 %** keeps the family: an FM hat stays an FM hat, only the details move.
+**FX**
+
+| Kind | Families |
+|---|---|
+| **MACHINE** | SERVO · RELAY · CONVEYOR · HUM · PLATE · GRINDER |
+| **ROBOT** | DATA · BLEEP · TALK · SCAN |
+| **SCI-FI** | LASER · RADAR · ALARM · TELEPORT |
+| **RISER** | NOISE · SWEEP · SIZZLE. One hit rises for about 1 s at most |
+| **DROP** | SINE · WASH · DIVE |
+| **IMPACT** | BOOM · SLAM · CINEMATIC |
+| **REVERSE** | CYMBAL · SNARE · FM |
+| **STAB** | BELL · BRASS · PLUCK. Turn **Q** on to play notes |
+| **WHOOSH** | DOWN · SLOW · UP · GUST |
+
+- **AMOUNT** below 100 % moves each value only part of the way towards the new sound.
 - **KIT + a kind** = all six parts of that kind: six hats or six micro sounds = a chatter kit.
-- The **FM** families need **FM on** for that part, set on the volca itself (vdcf firmware: EDIT/STEP > SELECT to FM). Without it they turn into LFO wobbles.
-- With **LINK** on, both layers get the same new value.
+- SMART sets the complete sound, including level, pan, gain and filter. It skips **locked parts**, but not single locked values or rows.
+- The **FM** sounds need **FM on** for that part, set on the volca itself (vdcf firmware: EDIT/STEP > SELECT to FM). Without it they turn into LFO wobbles.
+- With **LINK** on, WILD gives both layers the same new value. SMART on a whole part keeps its two different layers; on L1 or L2 the other layer gets a copy.
 
 ---
 
 ## Locks
 
-Locked values are skipped by every roll and by morph. Locks show in **amber**.
+Locked values are skipped by WILD rolls and by morph. SMART only skips a locked **part**. Locks show in **amber**.
 
 | Click | Locks / unlocks |
 |---|---|
@@ -219,7 +238,7 @@ Locked values are skipped by every roll and by morph. Locks show in **amber**.
 | **Right-click a row name** | That row in all six parts |
 | **Shift+click a part title** | The whole part |
 
-By default **LVL**, **PAN**, **GAIN** and **FILT** are locked in every part, so rolls keep your balance and never filter a part to silence. Unlock LVL to let SMART set the layer balance too, e.g. a quiet click layer on a kick.
+By default **LVL**, **PAN**, **GAIN** and **FILT** are locked in every part, so WILD rolls keep your balance and never filter a part to silence.
 
 Locks are saved with the project, not in kits.
 
@@ -258,11 +277,12 @@ Every control is a plugin parameter: automation and MIDI controllers work.
 | 144 / 145 | Random amount / target |
 | 146 / 147 | Roll / Undo (set to 1 = fire, resets to 0) |
 | 148 | Morph A > B |
-| 149 / 150 | Color / Look |
+| 149 / 150 | Color (Sleeve / Classic) / Look |
 | 151-156 | Q (QPI), part 1-6 |
 | 157 | Auto send on load |
 | 158 / 159 | Random mode (Smart / Wild) / kind |
 | 160-195 | Each Select row (SRC / MOD.T / EG.T) per part and layer as its own parameter |
+| 196 | Color (Industrial / Cyber tech) |
 
 ### MIDI
 Part n sends on MIDI channel n. The waveguide sends on channel 1.
@@ -302,5 +322,5 @@ The panel also uses CC 119 on MIDI channel 16 to talk to the sequencer and doesn
 | A new kit doesn't show in the preset menu | Close and reopen the FX window. |
 | A part stays on one pitch | **Q** is on: the part follows incoming notes. Switch Q off. |
 | FM sounds from SMART wobble instead of ringing | Switch FM on for that part on the volca (vdcf: EDIT/STEP > SELECT to FM). |
-| ROLL doesn't change a row | The row is locked (amber). Click its name to unlock. |
+| ROLL doesn't change a part or row | The part is locked, or (WILD) the row is locked (amber). Shift+click the part title or click the row name to unlock. |
 | Fonts look plain in the Sleeve look | Install the free font **Big Shoulders Display** (Google Fonts). Otherwise Bahnschrift is used. |

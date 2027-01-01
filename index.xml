@@ -89,6 +89,20 @@ Select rows as parameters: sliders 160-195 = SRC / MOD.T / EG.T of each part and
         <changelog><![CDATA[New name in the FX browser: NH4X Volca Drum Panel (same file, existing projects keep working).
 User manual with screenshots: docs/panel.md on GitHub.]]></changelog>
       </version>
+      <version name="2.7.1" author="NH4X" time="2027-01-01T19:36:32Z">
+        <source>https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20Drum%20Panel.jsfx</source>
+        <source file="Volca listener (start).lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20listener%20%28start%29.lua</source>
+        <source file="Volca sound (save).lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20sound%20%28save%29.lua</source>
+        <source file="Volca sound (load).lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20sound%20%28load%29.lua</source>
+        <source file="Volca kit (save).lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20kit%20%28save%29.lua</source>
+        <source file="Volca kit (kit +).lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20kit%20%28kit%20%2B%29.lua</source>
+        <source file="Volca kit (kit -).lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20kit%20%28kit%20-%29.lua</source>
+        <source file="Volca kit (send all).lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20kit%20%28send%20all%29.lua</source>
+        <changelog><![CDATA[Two new looks: INDUSTRIAL (default) and CYBER TECH. Projects saved with Classic or Sleeve open in Industrial once. Loading a kit no longer changes the look.
+SMART: drum kinds reworked with more families, new FX page (MACHINE, ROBOT, SCI-FI, RISER, DROP, IMPACT, REVERSE, STAB, WHOOSH). SMART sets the complete sound and skips only locked parts.
+Attack and release times in ms are closer to the volca.
+Listener: knows silent P0 regions (restart REAPER after the update).]]></changelog>
+      </version>
     </reapack>
     <reapack name="Volca Drum Sequencer.jsfx" type="effect" desc="NH4X Volca Drum Sequencer (step sequencer for the Korg volca drum)">
       <metadata>
@@ -136,6 +150,12 @@ User manual with screenshots: docs/sequencer.md on GitHub.]]></changelog>
         <source file="Volca duck to selected tracks.lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.5/Volca%20Drum/Volca%20duck%20to%20selected%20tracks.lua</source>
         <changelog><![CDATA[Conditions: all A:B loops up to 8:8 (new: x:5, x:6, x:7 and 2:8 to 7:8), grouped in EVERY n submenus. Saved patterns keep their conditions.
 GEN tab: the EUCLID box shows how many hits the lane really has.]]></changelog>
+      </version>
+      <version name="1.2.1" author="NH4X" time="2027-01-01T19:36:32Z">
+        <source>https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20Drum%20Sequencer.jsfx</source>
+        <source file="Volca duck to selected tracks.lua" type="script" main="main">https://github.com/NH4Xnet/volca-drum-suite/raw/suite-1.6/Volca%20Drum/Volca%20duck%20to%20selected%20tracks.lua</source>
+        <changelog><![CDATA[Two new looks: INDUSTRIAL (default) and CYBER TECH. Projects and presets saved with Classic or Sleeve open in Industrial once.
+REGIONS: a region named P0 is silent (update the panel package too and restart REAPER).]]></changelog>
       </version>
     </reapack>
   </category>

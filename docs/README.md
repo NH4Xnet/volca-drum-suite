@@ -68,9 +68,11 @@
 
 ## Made to look like hardware
 
-![Sleeve and Classic looks](img/looks.png)
+![Industrial and Cyber tech looks](img/looks-hardware.png)
 
-Two looks, **Sleeve** (flat, record-sleeve style) and **Classic** (gunmetal hardware), and 14 color themes for both. Sequencer and panel match. Above: Sleeve and Classic in Sleeve red (top) and Plant grey (bottom).
+Four looks and 14 color themes, and the sequencer and the panel match. Above: **Industrial** (top) and **Cyber tech** (bottom). Below: **Sleeve** (flat, record-sleeve style) and **Classic** (gunmetal hardware) in Sleeve red (top) and Plant grey (bottom).
+
+![Sleeve and Classic looks](img/looks.png)
 
 ---
 
